@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shri Ram Gym</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#17211d;--line:#c8d1cd;--go:#146c48;--due:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#19241f;--tx:#e8efeb;--line:#3a4a43;--go:#2f8f66;--due:#ff8a80;color-scheme:dark}}
+body{margin:0 auto;max-width:520px;padding:16px;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+h1{margin:0 0 12px;border-bottom:4px solid var(--go)}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+button{background:var(--go);color:#fff;border:0}
+.m{background:var(--card);padding:12px;margin:8px 0;border-left:4px solid var(--line)}
+.due{border-color:var(--due)}
+a{color:var(--go)}
+</style>
+</head>
+<body>
+<h1>Shri Ram Gym</h1>
+<p id="msg" role="status"></p>
+<form id="login">
+<input id="email" type="email" placeholder="Owner email" required>
+<input id="pass" type="password" placeholder="Password" required>
+<button>Login karo</button>
+</form>
+<main id="app" hidden>
+<form id="add">
+<input name="name" placeholder="Member ka naam" required>
+<input name="parent_name" placeholder="Parents ka naam">
+<input name="phone" type="tel" pattern="[0-9]{10}" placeholder="Phone (10 ank)" required>
+<label>Joining date<input name="start_date" type="date" required></label>
+<select name="package_months"><option value="1">1 mahina</option><option value="3">3 mahine</option><option value="6">6 mahine</option><option value="12">12 mahine</option></select>
+<input name="total_fee" type="number" min="0" placeholder="Total fees" required>
+<input name="fee_paid" type="number" min="0" placeholder="Kitni fees di" required>
+<button>Member jodo</button>
+</form>
+<h2>Members</h2>
+<div id="list"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('https://irzgxjimauezrmolmcuq.supabase.co','sb_publishable_hFuU17RvBhjBOEVjgile_A_TsKA4nPo');
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t;
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+function endDate(start, months){
+  const [y,m,d] = start.split('-').map(Number);
+  const last = new Date(y, m-1+months+1, 0).getDate();
+  return iso(new Date(y, m-1+months, Math.min(d,last)));
+}
+
+async function load(){
+  const {data,error} = await db.from('members').select('*').order('end_date');
+  if(error) return say('List nahi aayi: '+error.message);
+  $('list').textContent = data.length ? '' : 'Abhi koi member nahi. Upar se pehla member jodo.';
+  const today = new Date(iso(new Date()));
+  for(const x of data){
+    const days = Math.round((new Date(x.end_date)-today)/86400000);
+    const el = document.createElement('div');
+    el.className = 'm' + (days<=3 ? ' due' : '');
+    const info = document.createElement('div');
+    info.textContent = `${x.name} | ${x.phone} | khatam: ${x.end_date} | baaki: ₹${x.total_fee-x.fee_paid}`;
+    el.append(info);
+    if(days<=3){
+      const a = document.createElement('a');
+      const text = `Namaste ${x.name}, Shri Ram Gym mein aapka package ${x.end_date} ko ${days<0?'khatam ho chuka hai':'khatam ho raha hai'}. Kripya renew karwa lein.`;
+      a.href = 'https://wa.me/91'+x.phone+'?text='+encodeURIComponent(text);
+      a.target = '_blank';
+      a.textContent = 'WhatsApp reminder bhejo';
+      el.append(a);
+    }
+    $('list').append(el);
+  }
+}
+
+function show(){
+  $('login').hidden = true;
+  $('app').hidden = false;
+  $('add').start_date.value = iso(new Date());
+  load();
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  say('Login ho raha hai...');
+  const {error} = await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
+  if(error) return say('Login nahi hua: '+error.message);
+  say(''); show();
+};
+
+$('add').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, button = form.querySelector('button');
+  const row = Object.fromEntries(new FormData(form));
+  row.end_date = endDate(row.start_date, Number(row.package_months));
+  button.disabled = true;
+  const {error} = await db.from('members').insert(row);
+  button.disabled = false;
+  if(error) return say('Save nahi hua: '+error.message);
+  say(row.name+' jud gaya.');
+  form.reset();
+  show();
+};
+
+db.auth.getSession().then(({data}) => { if(data.session) show(); });
+</script>
+</body>
+</html>

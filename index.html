@@ -2,47 +2,63 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#12161f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <title>Shri Ram Gym</title>
 <style>
 :root{--bg:#12161f;--panel:#1b212d;--line:#2c3446;--tx:#f1ece2;--mute:#9aa3b5;--brass:#d4a84b;--red:#ff7a6b}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;padding-bottom:92px}
 .wrap{max-width:520px;margin:0 auto;padding:24px 16px}
 h1,h2{font-family:Georgia,serif;font-weight:700;margin:0}
-h1{font-size:32px;line-height:1.1}
+h1{font-size:30px;line-height:1.1;display:flex;align-items:center;gap:10px}
 h2{font-size:22px;margin:24px 0 8px}
-.sub{color:var(--mute);margin:4px 0 20px}
+.sub{color:var(--mute);margin:4px 0 16px}
+.ic{width:34px;height:34px;color:var(--brass);flex:none}
+.lift{animation:lift 2.4s ease-in-out infinite}
+@keyframes lift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.lift{animation:none}}
 input,select,button{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--tx);font:inherit}
 label{display:block;color:var(--mute);font-size:14px;margin-top:8px}
 button.main{background:var(--brass);color:#1a1405;border:0;font-weight:700}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 10px}
-.stat b{display:block;font-family:Georgia,serif;font-size:26px;color:var(--brass)}
+.stat b{display:block;font-family:Georgia,serif;font-size:24px;color:var(--brass)}
 .stat span{color:var(--mute);font-size:13px}
 .m{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
 .m.due{border-color:var(--red)}
-.av{width:60px;height:60px;border-radius:12px;object-fit:cover;flex:none;background:var(--line);border:0;padding:0;margin:0;display:grid;place-items:center;color:var(--mute);font-size:22px;cursor:pointer}
-.m .nm{font-weight:700}
-.m .meta{color:var(--mute);font-size:14px}
-.m a{display:inline-block;margin-top:4px;color:var(--brass);font-weight:700}
+.av{width:60px;height:60px;border-radius:12px;object-fit:cover;flex:none;background:var(--line);border:0;padding:0;margin:0;display:grid;place-items:center;color:var(--mute);font-size:22px}
+.nm{font-weight:700}
+.meta{color:var(--mute);font-size:14px}
+.m a{display:inline-block;margin:4px 12px 0 0;color:var(--brass);font-weight:700}
+.del{width:auto;margin:0 0 0 auto;padding:8px 12px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.plan b{display:block}
+.plan .pr{font-family:Georgia,serif;font-size:24px;color:var(--brass)}
+.plan span{color:var(--mute);font-size:14px}
+.plan.pick{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d1017;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;margin:0;border:0;border-radius:0;background:none;color:var(--mute);padding:16px 0;font-weight:600}
 nav button.on{color:var(--brass);box-shadow:inset 0 3px 0 var(--brass)}
 #big{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:9}
-#big[hidden]{display:none}
 #big img{max-width:94vw;max-height:88vh;border-radius:12px}
 #msg{color:var(--brass);min-height:24px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><symbol id="db" viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
 <div class="wrap">
 <p id="msg" role="status"></p>
 
+<div id="owner">
 <section id="login">
-<h1>Shri Ram Gym</h1>
+<h1><svg class="ic lift"><use href="#db"/></svg>Shri Ram Gym</h1>
 <p class="sub">Owner login</p>
 <form id="loginForm">
 <input id="email" type="email" placeholder="Email" required>
@@ -52,7 +68,7 @@ nav button.on{color:var(--brass);box-shadow:inset 0 3px 0 var(--brass)}
 </section>
 
 <section id="home" hidden>
-<h1>Shri Ram Gym</h1>
+<h1><svg class="ic lift"><use href="#db"/></svg>Shri Ram Gym</h1>
 <p class="sub" id="today"></p>
 <div class="stats">
 <div class="stat"><b id="sTotal">0</b><span>Members</span></div>
@@ -83,6 +99,22 @@ nav button.on{color:var(--brass);box-shadow:inset 0 3px 0 var(--brass)}
 <button class="main">Add member</button>
 </form>
 </section>
+
+<section id="setSec" hidden>
+<h2>Contact details</h2>
+<p class="sub">Members see these under Contact us.</p>
+<div id="cList"></div>
+<form id="cForm">
+<input name="label" placeholder="Label, like Owner or Front desk" required>
+<select name="kind"><option value="phone">Phone</option><option value="email">Email</option></select>
+<input name="value" placeholder="Number or email" required>
+<button class="main">Add contact</button>
+</form>
+<button id="logout">Log out</button>
+</section>
+</div>
+
+<section id="mem" hidden></section>
 </div>
 
 <div id="big" hidden><img alt=""></div>
@@ -91,6 +123,7 @@ nav button.on{color:var(--brass);box-shadow:inset 0 3px 0 var(--brass)}
 <button data-t="home" class="on">Home</button>
 <button data-t="members">Members</button>
 <button data-t="addSec">Add</button>
+<button data-t="setSec">Settings</button>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -99,6 +132,8 @@ const db = supabase.createClient('https://irzgxjimauezrmolmcuq.supabase.co','sb_
 const $ = id => document.getElementById(id);
 const say = t => $('msg').textContent = t;
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const h = (tag, props={}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
+const tok = new URLSearchParams(location.search).get('m');
 let members = [];
 
 function endDate(start, months){
@@ -124,30 +159,21 @@ function shrink(file){
   });
 }
 
+/* ---------- Owner ---------- */
 function card(x){
   const d = daysLeft(x);
-  const el = document.createElement('div');
-  el.className = 'm' + (d<=3 ? ' due' : '');
-  const av = document.createElement(x.photo_url ? 'img' : 'button');
-  av.className = 'av';
-  if(x.photo_url){
-    av.src = x.photo_url; av.alt = x.name;
-    av.onclick = () => { $('big').querySelector('img').src = x.photo_url; $('big').hidden = false; };
-  } else av.textContent = x.name.charAt(0).toUpperCase();
-  const box = document.createElement('div');
-  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = x.name;
-  const meta = document.createElement('div'); meta.className = 'meta';
-  meta.textContent = `${x.phone} | ends ${x.end_date} | due ₹${x.total_fee-x.fee_paid}`;
-  box.append(nm, meta);
-  if(d<=3){
-    const a = document.createElement('a');
-    const text = `Hello ${x.name}, your Shri Ram Gym package ${d<0?'ended on':'ends on'} ${x.end_date}. Please renew your membership.`;
-    a.href = 'https://wa.me/91'+x.phone+'?text='+encodeURIComponent(text);
-    a.target = '_blank'; a.textContent = 'Send WhatsApp reminder';
-    box.append(a);
-  }
-  el.append(av, box);
-  return el;
+  const av = x.photo_url
+    ? h('img',{className:'av',src:x.photo_url,alt:x.name,onclick:()=>{$('big').querySelector('img').src=x.photo_url;$('big').hidden=false}})
+    : h('div',{className:'av',textContent:x.name.charAt(0).toUpperCase()});
+  const link = location.origin+location.pathname+'?m='+x.share_token;
+  const wa = (text) => 'https://wa.me/91'+x.phone+'?text='+encodeURIComponent(text);
+  const box = h('div',{},
+    h('div',{className:'nm',textContent:x.name}),
+    h('div',{className:'meta',textContent:`${x.phone} | ends ${x.end_date} | due ₹${x.total_fee-x.fee_paid}`}),
+    h('a',{href:wa(`Hello ${x.name}, welcome to Shri Ram Gym! Your personal page with plan, fee and BMI check: ${link}`),target:'_blank',textContent:'Send my link'})
+  );
+  if(d<=3) box.append(h('a',{href:wa(`Hello ${x.name}, your Shri Ram Gym package ${d<0?'ended on':'ends on'} ${x.end_date}. Please renew your membership.`),target:'_blank',textContent:'Send reminder'}));
+  return h('div',{className:'m'+(d<=3?' due':'')},av,box);
 }
 
 function render(){
@@ -155,10 +181,11 @@ function render(){
   $('sTotal').textContent = members.length;
   $('sSoon').textContent = soon.length;
   $('sDue').textContent = members.filter(x => x.total_fee>x.fee_paid).length;
-  $('soonList').replaceChildren(...(soon.length ? soon.map(card) : [Object.assign(document.createElement('p'),{className:'sub',textContent:'Nobody needs a reminder today.'})]));
+  const none = t => h('p',{className:'sub',textContent:t});
+  $('soonList').replaceChildren(...(soon.length ? soon.map(card) : [none('Nobody needs a reminder today.')]));
   const q = $('q').value.trim().toLowerCase();
   const list = members.filter(x => !q || x.name.toLowerCase().includes(q) || x.phone.includes(q));
-  $('allList').replaceChildren(...(list.length ? list.map(card) : [Object.assign(document.createElement('p'),{className:'sub',textContent:'No members found.'})]));
+  $('allList').replaceChildren(...(list.length ? list.map(card) : [none('No members found.')]));
 }
 
 async function load(){
@@ -167,8 +194,19 @@ async function load(){
   members = data; render();
 }
 
+async function loadContacts(){
+  const {data,error} = await db.from('contacts').select('*').order('label');
+  if(error) return say('Could not load contacts: '+error.message);
+  $('cList').replaceChildren(...data.map(c => h('div',{className:'m'},
+    h('div',{},h('div',{className:'nm',textContent:c.label}),h('div',{className:'meta',textContent:c.value})),
+    h('button',{className:'del',textContent:'Delete',onclick:async()=>{
+      const r = await db.from('contacts').delete().eq('id',c.id);
+      if(r.error) say('Could not delete: '+r.error.message); else loadContacts();
+    }}))));
+}
+
 function tab(t){
-  ['home','members','addSec'].forEach(id => $(id).hidden = id!==t);
+  ['home','members','addSec','setSec'].forEach(id => $(id).hidden = id!==t);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t===t));
   window.scrollTo(0,0);
 }
@@ -177,18 +215,27 @@ function show(){
   $('login').hidden = true; $('nav').hidden = false;
   $('add').start_date.value = iso(new Date());
   $('today').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
-  tab('home'); load();
+  tab('home'); load(); loadContacts();
 }
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('q').oninput = render;
 $('big').onclick = () => $('big').hidden = true;
+$('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
 
 $('loginForm').onsubmit = async e => {
   e.preventDefault(); say('Logging in...');
   const {error} = await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
   if(error) return say('Login failed: '+error.message);
   say(''); show();
+};
+
+$('cForm').onsubmit = async e => {
+  e.preventDefault();
+  const row = Object.fromEntries(new FormData(e.target));
+  const {error} = await db.from('contacts').insert(row);
+  if(error) return say('Could not save: '+error.message);
+  e.target.reset(); loadContacts();
 };
 
 $('add').onsubmit = async e => {
@@ -217,7 +264,79 @@ $('add').onsubmit = async e => {
   button.disabled = false;
 };
 
-db.auth.getSession().then(({data}) => { if(data.session) show(); });
+/* ---------- Member ---------- */
+const plans = [
+  {n:'Silver',m:1,p:1000,o:'Try us for a month'},
+  {n:'Gold',m:3,p:2700,o:'Save 10%'},
+  {n:'Platinum',m:6,p:4800,o:'Save 20%'},
+  {n:'Diamond',m:12,p:8400,o:'Save 30%'}
+];
+const stat = (v,l) => h('div',{className:'stat'},h('b',{textContent:v}),h('span',{textContent:l}));
+
+async function member(){
+  $('owner').hidden = true;
+  const box = $('mem'); box.hidden = false;
+  const {data,error} = await db.rpc('my_profile',{t:tok});
+  const p = data && data[0];
+  if(error || !p){
+    box.replaceChildren(h('p',{className:'sub',textContent:'This link is not valid. Ask the gym for a new one.'}));
+    return;
+  }
+  const d = daysLeft(p);
+  const due = p.total_fee-p.fee_paid;
+  const head = h('div',{className:'m'},
+    p.photo_url ? h('img',{className:'av',src:p.photo_url,alt:p.name}) : h('div',{className:'av',textContent:p.name.charAt(0).toUpperCase()}),
+    h('div',{},h('div',{className:'nm',textContent:p.name}),h('div',{className:'meta',textContent:p.package_months+(p.package_months>1?' month plan':' month plan')})));
+  const ends = new Date(p.end_date).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const stats = h('div',{className:'stats'}, stat(d<0?'Expired':d,'Days left'), stat(ends,'Ends on'), stat('₹'+due,'Fee due'));
+
+  const planBox = h('div',{className:'plans'}, ...plans.map(pl => h('div',{className:'plan',id:'pl'+pl.m},
+    h('b',{textContent:pl.n}),h('span',{textContent:pl.m+(pl.m>1?' months':' month')}),
+    h('b',{className:'pr',textContent:'₹'+pl.p}),h('span',{textContent:pl.o}))));
+
+  const out = h('p',{className:'sub'});
+  const f = h('form',{onsubmit:e=>{
+    e.preventDefault();
+    const ht = +f.elements.ht.value, wt = +f.elements.wt.value;
+    if(!ht || !wt) return;
+    const b = wt/((ht/100)**2);
+    const k = b<18.5 ? ['Underweight',3] : b<25 ? ['Healthy weight',1] : b<30 ? ['Overweight',6] : ['Obese',12];
+    const pl = plans.find(x => x.m===k[1]);
+    out.textContent = `BMI ${b.toFixed(1)}: ${k[0]}. Suggested plan: ${pl.n}. Drink about ${(wt*0.033).toFixed(1)} litres of water a day.`;
+    plans.forEach(x => planBox.querySelector('#pl'+x.m).classList.toggle('pick', x.m===k[1]));
+  }},
+    h('input',{name:'ht',type:'number',min:'100',max:'230',placeholder:'Height (cm)',required:true}),
+    h('input',{name:'wt',type:'number',min:'25',max:'250',placeholder:'Weight (kg)',required:true}),
+    h('button',{className:'main',textContent:'Check my BMI'}));
+
+  const cBox = h('div',{});
+  const cs = await db.from('contacts').select('label,kind,value').order('label');
+  const rows = (cs.data||[]);
+  if(!rows.length) cBox.append(h('p',{className:'sub',textContent:'The gym has not added contact details yet.'}));
+  rows.forEach(c => {
+    const links = h('div',{});
+    if(c.kind==='email') links.append(h('a',{href:'mailto:'+c.value,textContent:'Email'}));
+    else{
+      links.append(h('a',{href:'tel:'+c.value,textContent:'Call'}));
+      const dg = c.value.replace(/\D/g,'').slice(-10);
+      if(dg.length===10) links.append(h('a',{href:'https://wa.me/91'+dg,target:'_blank',textContent:'WhatsApp'}));
+    }
+    cBox.append(h('div',{className:'m'},h('div',{},h('div',{className:'nm',textContent:c.label}),h('div',{className:'meta',textContent:c.value}),links)));
+  });
+
+  box.replaceChildren(
+    h('h1',{},h('svg',{className:'ic lift'}),'Shri Ram Gym'),
+    h('p',{className:'sub',textContent:'Your membership'}),
+    head, stats,
+    h('h2',{textContent:'Plans'}), planBox,
+    h('h2',{textContent:'Which plan suits me?'}), f, out,
+    h('h2',{textContent:'Contact us'}), cBox
+  );
+  box.querySelector('svg').innerHTML = '<use href="#db"/>';
+}
+
+if(tok) member();
+else db.auth.getSession().then(({data}) => { if(data.session) show(); });
 </script>
 </body>
 </html>

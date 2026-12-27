@@ -2,32 +2,77 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12161f">
 <title>Shri Ram Gym</title>
 <style>
-:root{--bg:#f4f6f5;--card:#fff;--tx:#17211d;--line:#c8d1cd;--go:#146c48;--due:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#19241f;--tx:#e8efeb;--line:#3a4a43;--go:#2f8f66;--due:#ff8a80;color-scheme:dark}}
-body{margin:0 auto;max-width:520px;padding:16px;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
-h1{margin:0 0 12px;border-bottom:4px solid var(--go)}
-input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
-button{background:var(--go);color:#fff;border:0}
-.m{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;margin:8px 0;border-left:4px solid var(--line)}
-.m img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
-.due{border-color:var(--due)}
-a{color:var(--go)}
+:root{--bg:#12161f;--panel:#1b212d;--line:#2c3446;--tx:#f1ece2;--mute:#9aa3b5;--brass:#d4a84b;--red:#ff7a6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;padding-bottom:92px}
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px}
+h1,h2{font-family:Georgia,serif;font-weight:700;margin:0}
+h1{font-size:32px;line-height:1.1}
+h2{font-size:22px;margin:24px 0 8px}
+.sub{color:var(--mute);margin:4px 0 20px}
+input,select,button{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--tx);font:inherit}
+label{display:block;color:var(--mute);font-size:14px;margin-top:8px}
+button.main{background:var(--brass);color:#1a1405;border:0;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 10px}
+.stat b{display:block;font-family:Georgia,serif;font-size:26px;color:var(--brass)}
+.stat span{color:var(--mute);font-size:13px}
+.m{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.m.due{border-color:var(--red)}
+.av{width:60px;height:60px;border-radius:12px;object-fit:cover;flex:none;background:var(--line);border:0;padding:0;margin:0;display:grid;place-items:center;color:var(--mute);font-size:22px;cursor:pointer}
+.m .nm{font-weight:700}
+.m .meta{color:var(--mute);font-size:14px}
+.m a{display:inline-block;margin-top:4px;color:var(--brass);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d1017;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;margin:0;border:0;border-radius:0;background:none;color:var(--mute);padding:16px 0;font-weight:600}
+nav button.on{color:var(--brass);box-shadow:inset 0 3px 0 var(--brass)}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:9}
+#big[hidden]{display:none}
+#big img{max-width:94vw;max-height:88vh;border-radius:12px}
+#msg{color:var(--brass);min-height:24px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<h1>Shri Ram Gym</h1>
+<div class="wrap">
 <p id="msg" role="status"></p>
-<form id="login">
-<input id="email" type="email" placeholder="Owner email" required>
+
+<section id="login">
+<h1>Shri Ram Gym</h1>
+<p class="sub">Owner login</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Email" required>
 <input id="pass" type="password" placeholder="Password" required>
-<button>Log in</button>
+<button class="main">Log in</button>
 </form>
-<main id="app" hidden>
+</section>
+
+<section id="home" hidden>
+<h1>Shri Ram Gym</h1>
+<p class="sub" id="today"></p>
+<div class="stats">
+<div class="stat"><b id="sTotal">0</b><span>Members</span></div>
+<div class="stat"><b id="sSoon">0</b><span>Ending soon</span></div>
+<div class="stat"><b id="sDue">0</b><span>Fee pending</span></div>
+</div>
+<h2>Needs a reminder</h2>
+<div id="soonList"></div>
+</section>
+
+<section id="members" hidden>
+<h2>Members</h2>
+<input id="q" type="search" placeholder="Search name or phone">
+<div id="allList"></div>
+</section>
+
+<section id="addSec" hidden>
+<h2>New member</h2>
 <form id="add">
-<label>Member photo<input name="photo" type="file" accept="image/*" capture="user"></label>
+<label>Photo<input name="photo" type="file" accept="image/*" capture="user"></label>
 <input name="name" placeholder="Member name" required>
 <input name="parent_name" placeholder="Parent's name">
 <input name="phone" type="tel" pattern="[0-9]{10}" placeholder="Phone (10 digits)" required>
@@ -35,23 +80,33 @@ a{color:var(--go)}
 <select name="package_months"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
 <input name="total_fee" type="number" min="0" placeholder="Total fee" required>
 <input name="fee_paid" type="number" min="0" placeholder="Fee paid" required>
-<button>Add member</button>
+<button class="main">Add member</button>
 </form>
-<h2>Members</h2>
-<div id="list"></div>
-</main>
+</section>
+</div>
+
+<div id="big" hidden><img alt=""></div>
+
+<nav id="nav" hidden>
+<button data-t="home" class="on">Home</button>
+<button data-t="members">Members</button>
+<button data-t="addSec">Add</button>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const db = supabase.createClient('https://irzgxjimauezrmolmcuq.supabase.co','sb_publishable_hFuU17RvBhjBOEVjgile_A_TsKA4nPo');
 const $ = id => document.getElementById(id);
 const say = t => $('msg').textContent = t;
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let members = [];
 
 function endDate(start, months){
   const [y,m,d] = start.split('-').map(Number);
   const last = new Date(y, m-1+months+1, 0).getDate();
   return iso(new Date(y, m-1+months, Math.min(d,last)));
 }
+const daysLeft = x => Math.round((new Date(x.end_date)-new Date(iso(new Date())))/86400000);
 
 function shrink(file){
   return new Promise((ok,no)=>{
@@ -59,8 +114,7 @@ function shrink(file){
     img.onload = () => {
       const s = Math.min(1, 600/Math.max(img.width,img.height));
       const c = document.createElement('canvas');
-      c.width = Math.round(img.width*s);
-      c.height = Math.round(img.height*s);
+      c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       URL.revokeObjectURL(img.src);
       c.toBlob(b => b ? ok(b) : no(new Error('Could not read photo')), 'image/jpeg', 0.8);
@@ -70,48 +124,68 @@ function shrink(file){
   });
 }
 
+function card(x){
+  const d = daysLeft(x);
+  const el = document.createElement('div');
+  el.className = 'm' + (d<=3 ? ' due' : '');
+  const av = document.createElement(x.photo_url ? 'img' : 'button');
+  av.className = 'av';
+  if(x.photo_url){
+    av.src = x.photo_url; av.alt = x.name;
+    av.onclick = () => { $('big').querySelector('img').src = x.photo_url; $('big').hidden = false; };
+  } else av.textContent = x.name.charAt(0).toUpperCase();
+  const box = document.createElement('div');
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = x.name;
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.textContent = `${x.phone} | ends ${x.end_date} | due ₹${x.total_fee-x.fee_paid}`;
+  box.append(nm, meta);
+  if(d<=3){
+    const a = document.createElement('a');
+    const text = `Hello ${x.name}, your Shri Ram Gym package ${d<0?'ended on':'ends on'} ${x.end_date}. Please renew your membership.`;
+    a.href = 'https://wa.me/91'+x.phone+'?text='+encodeURIComponent(text);
+    a.target = '_blank'; a.textContent = 'Send WhatsApp reminder';
+    box.append(a);
+  }
+  el.append(av, box);
+  return el;
+}
+
+function render(){
+  const soon = members.filter(x => daysLeft(x)<=3);
+  $('sTotal').textContent = members.length;
+  $('sSoon').textContent = soon.length;
+  $('sDue').textContent = members.filter(x => x.total_fee>x.fee_paid).length;
+  $('soonList').replaceChildren(...(soon.length ? soon.map(card) : [Object.assign(document.createElement('p'),{className:'sub',textContent:'Nobody needs a reminder today.'})]));
+  const q = $('q').value.trim().toLowerCase();
+  const list = members.filter(x => !q || x.name.toLowerCase().includes(q) || x.phone.includes(q));
+  $('allList').replaceChildren(...(list.length ? list.map(card) : [Object.assign(document.createElement('p'),{className:'sub',textContent:'No members found.'})]));
+}
+
 async function load(){
   const {data,error} = await db.from('members').select('*').order('end_date');
   if(error) return say('Could not load list: '+error.message);
-  $('list').textContent = data.length ? '' : 'No members yet. Add the first member above.';
-  const today = new Date(iso(new Date()));
-  for(const x of data){
-    const days = Math.round((new Date(x.end_date)-today)/86400000);
-    const el = document.createElement('div');
-    el.className = 'm' + (days<=3 ? ' due' : '');
-    if(x.photo_url){
-      const p = document.createElement('img');
-      p.src = x.photo_url;
-      p.alt = x.name;
-      el.append(p);
-    }
-    const box = document.createElement('div');
-    const info = document.createElement('div');
-    info.textContent = `${x.name} | ${x.phone} | ends: ${x.end_date} | due: ₹${x.total_fee-x.fee_paid}`;
-    box.append(info);
-    if(days<=3){
-      const a = document.createElement('a');
-      const text = `Hello ${x.name}, your Shri Ram Gym package ${days<0?'ended on':'ends on'} ${x.end_date}. Please renew your membership.`;
-      a.href = 'https://wa.me/91'+x.phone+'?text='+encodeURIComponent(text);
-      a.target = '_blank';
-      a.textContent = 'Send WhatsApp reminder';
-      box.append(a);
-    }
-    el.append(box);
-    $('list').append(el);
-  }
+  members = data; render();
+}
+
+function tab(t){
+  ['home','members','addSec'].forEach(id => $(id).hidden = id!==t);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t===t));
+  window.scrollTo(0,0);
 }
 
 function show(){
-  $('login').hidden = true;
-  $('app').hidden = false;
+  $('login').hidden = true; $('nav').hidden = false;
   $('add').start_date.value = iso(new Date());
-  load();
+  $('today').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  tab('home'); load();
 }
 
-$('login').onsubmit = async e => {
-  e.preventDefault();
-  say('Logging in...');
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.t));
+$('q').oninput = render;
+$('big').onclick = () => $('big').hidden = true;
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); say('Logging in...');
   const {error} = await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
   if(error) return say('Login failed: '+error.message);
   say(''); show();
@@ -137,11 +211,9 @@ $('add').onsubmit = async e => {
     const {error} = await db.from('members').insert(row);
     if(error) throw error;
     say(row.name+' added.');
-    form.reset();
-    show();
-  }catch(err){
-    say('Could not save: '+err.message);
-  }
+    form.reset(); form.start_date.value = iso(new Date());
+    await load(); tab('members');
+  }catch(err){ say('Could not save: '+err.message); }
   button.disabled = false;
 };
 

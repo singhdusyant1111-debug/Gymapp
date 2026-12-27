@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12161f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Shri Ram Gym</title>
+<style>
+:root{--bg:#12161f;--panel:#1b212d;--line:#2c3446;--tx:#f1ece2;--mute:#9aa3b5;--brass:#d4a84b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;touch-action:manipulation}
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px 48px}
+h1,h2{font-family:Georgia,serif;margin:0}
+h1{font-size:30px}
+h2{font-size:21px;margin:28px 0 8px}
+.sub{color:var(--mute);margin:4px 0 16px}
+.top{display:flex;align-items:center;gap:12px}
+.db{width:48px;height:48px;color:var(--brass);animation:lift 1.6s ease-in-out infinite}
+@keyframes lift{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.db{animation:none}}
+input,button,a.btn{display:block;width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--tx);font:inherit;text-align:center;text-decoration:none}
+.go{background:var(--brass);color:#1a1405;border:0;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0}
+.card.pick{border-color:var(--brass)}
+.card b{font-family:Georgia,serif;font-size:20px}
+.price{color:var(--brass);font-weight:700}
+.off{color:var(--mute);font-size:14px}
+#res{min-height:24px;color:var(--brass)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<svg class="db" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><rect x="2" y="16" width="6" height="16" rx="2"/><rect x="8" y="12" width="6" height="24" rx="2"/><rect x="14" y="21" width="20" height="6"/><rect x="34" y="12" width="6" height="24" rx="2"/><rect x="40" y="16" width="6" height="16" rx="2"/></svg>
+<div><h1>Shri Ram Gym</h1><p class="sub" style="margin:0">Member corner</p></div>
+</div>
+
+<h2>My package</h2>
+<input id="ph" type="tel" inputmode="numeric" maxlength="10" placeholder="Your 10 digit phone number">
+<button class="go" id="look">Check my package</button>
+<div id="mine"></div>
+
+<h2>BMI and plan finder</h2>
+<div class="row">
+<input id="h" type="number" inputmode="decimal" placeholder="Height (cm)">
+<input id="w" type="number" inputmode="decimal" placeholder="Weight (kg)">
+</div>
+<button class="go" id="calc">Calculate</button>
+<div id="res"></div>
+<div id="tools"></div>
+
+<h2>Plans</h2>
+<div id="plans"></div>
+
+<h2>Contact us</h2>
+<div id="contacts"><p class="sub">Contact details will show here soon.</p></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('https://irzgxjimauezrmolmcuq.supabase.co','sb_publishable_hFuU17RvBhjBOEVjgile_A_TsKA4nPo');
+const $ = id => document.getElementById(id);
+const PLANS = [
+ {key:'silver',name:'Silver',months:1,price:1000,off:'Try us for a month'},
+ {key:'gold',name:'Gold',months:3,price:2700,off:'10% off, Rs 900 a month'},
+ {key:'platinum',name:'Platinum',months:6,price:4800,off:'20% off, Rs 800 a month'},
+ {key:'diamond',name:'Diamond',months:12,price:8400,off:'30% off, Rs 700 a month'}
+];
+let pick = '';
+
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if(text!==undefined) e.textContent = text;
+  if(cls) e.className = cls;
+  return e;
+}
+
+function drawPlans(){
+  $('plans').replaceChildren(...PLANS.map(p => {
+    const c = el('div','', 'card'+(p.key===pick?' pick':''));
+    c.append(el('b',p.name+' | '+p.months+(p.months>1?' months':' month')), el('div','Rs '+p.price,'price'), el('div',p.off,'off'));
+    if(p.key===pick) c.append(el('div','Suggested for you','price'));
+    return c;
+  }));
+}
+
+$('calc').onclick = () => {
+  const h = Number($('h').value), w = Number($('w').value);
+  if(!(h>100 && h<250 && w>20 && w<300)){ $('res').textContent = 'Please enter a valid height and weight.'; return; }
+  const m = h/100, bmi = w/(m*m);
+  let tag, key;
+  if(bmi<18.5){tag='Underweight'; key='platinum';}
+  else if(bmi<25){tag='Healthy'; key='gold';}
+  else if(bmi<30){tag='Overweight'; key='platinum';}
+  else {tag='High'; key='diamond';}
+  pick = key;
+  $('res').textContent = 'Your BMI is '+bmi.toFixed(1)+' ('+tag+'). Suggested: '+PLANS.find(p=>p.key===key).name+'.';
+  $('tools').replaceChildren(
+    Object.assign(el('div','Healthy weight for your height: '+(18.5*m*m).toFixed(0)+' to '+(24.9*m*m).toFixed(0)+' kg','card')),
+    Object.assign(el('div','Water per day: about '+(w*0.035).toFixed(1)+' litres','card')),
+    Object.assign(el('div','This is a general guide. Ask our trainer for a proper plan.','off'))
+  );
+  drawPlans();
+};
+
+$('look').onclick = async () => {
+  const p = $('ph').value.trim();
+  if(!/^[0-9]{10}$/.test(p)){ $('mine').replaceChildren(el('p','Enter a 10 digit number.','sub')); return; }
+  const {data,error} = await db.rpc('my_package',{p});
+  if(error){ $('mine').replaceChildren(el('p','Could not check right now. Try again.','sub')); return; }
+  if(!data || !data.length){ $('mine').replaceChildren(el('p','No member found with this number.','sub')); return; }
+  const x = data[0], c = el('div','','card');
+  c.append(el('b','Hi '+x.name), el('div',x.package_months+' month package','off'), el('div','Ends on '+x.end_date), el('div',x.fee_due>0?'Fee pending: Rs '+x.fee_due:'Fee fully paid','price'));
+  $('mine').replaceChildren(c);
+};
+
+async function contacts(){
+  const {data} = await db.from('contacts').select('*').order('label');
+  if(!data || !data.length) return;
+  $('contacts').replaceChildren(...data.map(x => {
+    const a = el('a',x.label+': '+x.value,'btn');
+    a.href = x.kind==='email' ? 'mailto:'+x.value : 'https://wa.me/91'+x.value.replace(/\D/g,'');
+    if(x.kind!=='email') a.target = '_blank';
+    return a;
+  }));
+}
+
+drawPlans();
+contacts();
+</script>
+</body>
+</html>

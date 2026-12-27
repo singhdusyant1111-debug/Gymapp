@@ -1,0 +1,12 @@
+{
+  "name": "Shri Ram Gym",
+  "short_name": "Shri Ram Gym",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12161f",
+  "theme_color": "#12161f",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

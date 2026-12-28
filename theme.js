@@ -17,7 +17,6 @@ nav button.on{background:var(--brass);color:#06210f;box-shadow:none}
 .ring b{font-size:32px}
 .ring span{color:var(--mute);font-size:13px}
 `}));
-
 const ICONS = {
   home:'M3 11l9-8 9 8M5 10v10h14V10',
   members:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 000-6M18 15c3 0 4 3 4 6',
@@ -26,9 +25,7 @@ const ICONS = {
   renew:'M20 12a8 8 0 11-3-6M20 4v5h-5'
 };
 const svg = k => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[k]}"/></svg>`;
-
 document.querySelectorAll('nav button').forEach(b => b.insertAdjacentHTML('afterbegin', svg(b.dataset.t)));
-
 const tiles = h('div',{className:'tiles'});
 [['Members','members',()=>tab('members')],
  ['New member','addSec',()=>tab('addSec')],
@@ -41,7 +38,6 @@ const tiles = h('div',{className:'tiles'});
 });
 const ring = h('div',{className:'ring'});
 document.querySelector('#home .stats').after(ring, tiles);
-
 const oldRender = render;
 render = () => {
   oldRender();
@@ -70,11 +66,9 @@ nav button{flex:none;flex-direction:row;gap:10px;padding:14px;font-size:15px}
 #gal{padding-left:250px}
 #sheet{align-items:center}
 }`}));
-
 const hero = () => h('div',{className:'hero',textContent:'Let’s crush your goals today'});
 $('home').querySelector('.stats').before(hero());
 $('loginForm').before(hero());
-
 const gal = h('div',{id:'gal',hidden:true},
   btn('← Back', () => gal.hidden = true, 'main'),
   h('div',{className:'shots'}, ...[1,2,3,4].map(n =>
@@ -102,11 +96,9 @@ nav button{flex:none;flex-direction:row;gap:10px;padding:14px;font-size:15px}
 #gal{padding-left:250px}
 #sheet{align-items:center}
 }`}));
-
 const hero = () => h('div',{className:'hero',textContent:'Let’s crush your goals today'});
 $('home').querySelector('.stats').before(hero());
 $('loginForm').before(hero());
-
 const gal = h('div',{id:'gal',hidden:true},
   btn('← Back', () => gal.hidden = true, 'main'),
   h('div',{className:'shots'}, ...[1,2,3,4].map(n =>

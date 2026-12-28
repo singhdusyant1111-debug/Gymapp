@@ -51,3 +51,35 @@ render = () => {
   ring.style.background = `conic-gradient(#4be79b ${pc}%,#282b30 0)`;
   ring.innerHTML = `<div><b>${pc}%</b><span>Fee collected</span></div>`;
 };
+document.head.append(h('style',{textContent:`
+.hero{height:230px;border-radius:26px;margin:12px 0;display:flex;align-items:flex-end;padding:20px;font-size:26px;font-weight:800;line-height:1.2;color:#fff;background:linear-gradient(transparent 30%,#000d),url(hero.jpg) center/cover,#1a1c1f}
+#gal{position:fixed;inset:0;overflow:auto;background:#0b0c0e;z-index:7;padding:24px 16px 120px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1100px;margin:16px auto}
+.shots img{width:100%;height:340px;object-fit:cover;border-radius:22px}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:no-preference){.hero,.stat,.m,.tiles button,.plan,.shots img{animation:up .5s ease both}}
+@media(min-width:900px){
+body:has(#nav:not([hidden])){padding-left:230px}
+.wrap{max-width:1100px}
+.hero{height:380px;font-size:40px}
+.tiles{grid-template-columns:repeat(5,1fr)}
+#soonList,#allList{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+#addSec,#setSec,#loginForm{max-width:560px}
+nav{left:16px;right:auto;top:16px;bottom:16px;width:200px;margin:0;flex-direction:column;justify-content:flex-start;gap:8px;border-radius:28px}
+nav button{flex:none;flex-direction:row;gap:10px;padding:14px;font-size:15px}
+#gal{padding-left:250px}
+#sheet{align-items:center}
+}`}));
+
+const hero = () => h('div',{className:'hero',textContent:'Let’s crush your goals today'});
+$('home').querySelector('.stats').before(hero());
+$('loginForm').before(hero());
+
+const gal = h('div',{id:'gal',hidden:true},
+  btn('← Back', () => gal.hidden = true, 'main'),
+  h('div',{className:'shots'}, ...[1,2,3,4].map(n =>
+    h('img',{src:`athlete${n}.jpg`,alt:'Athlete '+n,onerror:e => e.target.remove()}))));
+document.body.append(gal);
+const athletes = btn('', () => gal.hidden = false);
+athletes.innerHTML = `<i>${svg('members')}</i>Athletes`;
+tiles.append(athletes);
